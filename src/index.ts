@@ -46,7 +46,7 @@ import {
   getAgentDir,
   type ToolDefinition,
 } from "@earendil-works/pi-coding-agent";
-import { wrapTextWithAnsi } from "@earendil-works/pi-tui";
+import { type Component, wrapTextWithAnsi } from "@earendil-works/pi-tui";
 import {
   type MinimalAssistantMessage,
   modelLeaksGrammar,
@@ -129,11 +129,15 @@ function passthroughEnabled(): boolean {
  * re-renders because built-in renderers reuse it (`lastComponent ?? new Text`)
  * without instanceof checks.
  */
-class RepairIndicatorComponent {
-  inner: { render(width: number): string[] } | undefined;
+class RepairIndicatorComponent implements Component {
+  inner: Component | undefined;
   info: RepairInfo | undefined;
   theme: { fg?: (color: string, text: string) => string } | undefined;
   settings: RepairDisplaySettings | undefined;
+
+  invalidate(): void {
+    this.inner?.invalidate();
+  }
 
   render(width: number): string[] {
     const lines = this.inner?.render(width) ?? [];
@@ -309,7 +313,7 @@ export default function toolRepairExtension(pi: ExtensionAPI) {
                 wrapper.info = info;
                 wrapper.theme = theme;
                 wrapper.settings = displaySettings;
-                return wrapper as any;
+                return wrapper;
               },
             }
           : {}),
