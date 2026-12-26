@@ -15,7 +15,7 @@ import { join } from "node:path";
 import { visibleWidth } from "@earendil-works/pi-tui";
 import type { TSchema } from "typebox";
 import { Value } from "typebox/value";
-import { beforeAll, describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 import toolRepairExtension from "../src/index.ts";
 
 const workDir = mkdtempSync(join(tmpdir(), "pi-repair-test-"));
@@ -235,6 +235,11 @@ describe("TUI indicator", () => {
     expect(rendered).toContain("🔨 ✓ input repaired");
     expect(rendered).toContain("preprocess.exact-alias");
     expect(rendered).not.toContain("<repair_note>"); // notes off by default
+
+    const invalidate = vi.spyOn(component.inner, "invalidate");
+    component.invalidate();
+    expect(invalidate).toHaveBeenCalledOnce();
+    expect(component.render(80).join("\n")).toBe(rendered);
   });
 
   test("clean calls render natively with no indicator", async () => {
